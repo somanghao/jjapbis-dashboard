@@ -379,6 +379,7 @@
       (m.categories || []).forEach(function (c) {
         (c.features || []).forEach(function (f, k) {
           var tr = el("tr"); tr.style.cursor = "default";
+          tr.title = (f.scripts || []).map(function (s) { return s.name + " — " + (s.desc || ""); }).join("\n");   // 스크립트별 한 줄 역할(등록부 desc)
           tr.appendChild(el("td", "", k === 0 ? c.icon + " " + c.name : ""));
           tr.appendChild(el("td", "", f.name));
           var total = (f.scripts || []).reduce(function (a, s) { return a + s.lines; }, 0);

@@ -289,14 +289,17 @@
         "BrowserOS neo(쿠팡 로그인)",
         "주문목록·상품 페이지"
       ],
-      "schedule": "시킬 때(앱·텔레그램 → 작업 큐)",
-      "timers": [],
+      "schedule": "시킬 때(쿠팡 작업 끝) · 재구매 때(매일 10:00 확인)",
+      "timers": [
+        "jjapbis-repurchase.timer"
+      ],
       "producers": [
-        "bin/worker_daemon.sh(작업 큐)"
+        "bin/shopping_report.py",
+        "bin/repurchase.py(재구매 확인을 작업 큐에)"
       ],
       "telegram": {
         "status": "live",
-        "format": "작업 결과 텍스트",
+        "format": "🛒 상품별 가격·단위가·지난번 대비 ▲▼·배송·장바구니 + 쿠팡 링크",
         "sample": "🛒 오뚜기 옛날 소면 1.5kg×2 담음 9,530원(100g당 318원)\n추천 이유: 지난 구매 주기 3달"
       },
       "web": {
@@ -304,8 +307,8 @@
         "where": "-"
       },
       "app": {
-        "status": "planned",
-        "screen": "상품 카드(사진·이름·옵션·가격·단위가) + 상태 칩(장바구니 담음/결제 필요) + 추천 이유 + [쿠팡 열기]"
+        "status": "live",
+        "screen": "쇼핑 카드(앱 v0.12): 상품 사진·가격·단위 가격·▲▼·배송·장바구니 칩·[쿠팡 열기], 재구매는 '떨어질 때쯤 — N일 주기' 머리글 — data{kind,title,reason,items[]}"
       },
       "fcm": {
         "status": "live",
@@ -409,7 +412,7 @@
       },
       "app": {
         "status": "basic",
-        "screen": "제목·시간 + 요약·결정·할 일 + 전문"
+        "screen": "앱 메뉴 '녹음' 화면([녹음 시작]·최근 녹음 요약·공유) + 회의록 카드 [공유][복사]"
       },
       "fcm": {
         "status": "live",
@@ -444,7 +447,7 @@
       },
       "app": {
         "status": "live",
-        "screen": "앱 안 산책 지도·그날 목록·날짜별 표(v0.5~v0.8.1) — 보고 카드는 계획"
+        "screen": "앱 메뉴 '산책' 화면(오늘 합계·[산책 시작]·최근 기록 지도 썸네일·공유) + 보고 탭 지도 사진 카드"
       },
       "fcm": {
         "status": "live",
