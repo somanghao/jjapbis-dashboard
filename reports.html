@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>짭비스 보고 지도</title>
+<!-- 보고 지도 — 보고 타입 등록부(report_types.json ← registry/report_types.json)와 앱 보고 피드(/hyun/feed, 기기 토큰)를 한 화면에.
+     정본 문서: guidelines/reports.md. 공개 페이지라 등록부(개인 정보 없음)만 바로 보이고, 실제 보고 내용은 연결 코드로 기기 토큰을 받아야 보인다. -->
+<style>
+  :root {
+    --surface-0: #f6f7f9; --surface-1: #ffffff; --line: #e3e6ea;
+    --text-primary: #191919; --text-secondary: #666666;
+    --series-1: #257de0;
+    --st-none-bg: #efefef; --st-none-fg: #666666;
+    --st-planned-bg: #cce3fd; --st-planned-fg: #0e3d7e;
+    --st-basic-bg: #6aabf1; --st-basic-fg: #191919;
+    --st-live-bg: #1b64be; --st-live-fg: #ffffff;
+    --tg-bg: #e7f0f8; --tg-bubble: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111213; --surface-1: #191919; --line: #2c2f33;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --series-1: #338ced;
+      --st-none-bg: #2b2b2b; --st-none-fg: #9c9c9c;
+      --st-planned-bg: #0e3d7e; --st-planned-fg: #cce3fd;
+      --st-basic-bg: #2370cd; --st-basic-fg: #ffffff;
+      --st-live-bg: #84b9f3; --st-live-fg: #191919;
+      --tg-bg: #0e1621; --tg-bubble: #182533;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Pretendard", "Noto Sans KR", sans-serif; background: var(--surface-0); color: var(--text-primary); font-size: 14px; line-height: 1.5; }
+  a { color: var(--series-1); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 16px; margin: 28px 0 10px; }
+  .muted { color: var(--text-secondary); font-size: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .tile .n { font-size: 26px; font-weight: 700; }
+  .tile .l { color: var(--text-secondary); font-size: 12px; }
+  .flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .flow .box { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--surface-0); }
+  .flow .box b { display: block; font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  .flow .arrow { color: var(--text-secondary); font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover, tbody tr.sel { background: var(--surface-0); }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  .st-none { background: var(--st-none-bg); color: var(--st-none-fg); border: 1px dashed var(--line); }
+  .st-planned { background: var(--st-planned-bg); color: var(--st-planned-fg); }
+  .st-basic { background: var(--st-basic-bg); color: var(--st-basic-fg); }
+  .st-live { background: var(--st-live-bg); color: var(--st-live-fg); }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+  .mock h3 { font-size: 13px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .tg { background: var(--tg-bg); border-radius: 10px; padding: 12px; min-height: 120px; }
+  .tg .bubble { background: var(--tg-bubble); border-radius: 10px 10px 10px 2px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; font-size: 13px; }
+  .tg .who { font-size: 11px; color: var(--series-1); font-weight: 700; margin-bottom: 2px; }
+  .phone { border: 8px solid #222; border-radius: 22px; padding: 10px 8px; min-height: 220px; background: var(--surface-0); }
+  .phone .bar { font-size: 11px; color: var(--text-secondary); text-align: center; margin-bottom: 6px; }
+  .phone .fcard { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 12px; }
+  .phone .fcard .t { font-weight: 700; margin: 2px 0; }
+  .phone .fcard .b { white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; color: var(--text-secondary); }
+  .phone img, .thumb { max-width: 100%; border-radius: 6px; margin-top: 6px; display: block; }
+  .notif { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface-0); font-size: 12px; }
+  .notif .app { color: var(--text-secondary); font-size: 11px; }
+  .kv { font-size: 13px; } .kv dt { color: var(--text-secondary); font-size: 12px; margin-top: 6px; } .kv dd { margin: 0; }
+  .bars .row { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+  .bars .track { height: 12px; position: relative; }
+  .bars .fill { height: 12px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bars .row:hover .fill { filter: brightness(1.15); }
+  .tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; z-index: 9; }
+  .tl-item { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .tl-item .when { color: var(--text-secondary); font-size: 12px; }
+  .tl-item .ttl { font-weight: 600; }
+  .tl-item .body { white-space: pre-wrap; word-break: break-word; color: var(--text-secondary); font-size: 12px; max-height: 4.5em; overflow: hidden; }
+  .tl-item.open .body { max-height: none; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .filters button { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 14px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
+  .filters button.on { background: var(--series-1); color: #fff; border-color: var(--series-1); }
+  .pair input { font-size: 18px; letter-spacing: 4px; width: 9em; padding: 4px 8px; }
+  .pair button, .btn { font-size: 13px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--series-1); background: var(--series-1); color: #fff; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--series-1); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📨 짭비스 보고 지도</h1>
+    <span class="muted" id="upd"></span>
+    <a class="muted" href="./">← 대시보드</a>
+  </header>
+  <p class="muted">짭비스가 보내는 모든 보고 종류와, 같은 보고가 텔레그램·웹 대시보드·짭비서 앱·폰 알림(FCM)에서 어떻게 보이는지. 표의 줄을 누르면 매체별 화면이 나옵니다.</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2>흐름 — 한곳에 모아 매체마다 맞는 모양으로</h2>
+  <div class="card flow" id="flow"></div>
+
+  <h2>보고 종류 × 매체</h2>
+  <div class="legend" id="legend"></div>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>보고</th><th>주기</th><th>텔레그램</th><th>웹</th><th>앱</th><th>FCM 알림</th></tr></thead>
+      <tbody id="matrix"></tbody>
+    </table>
+  </div>
+
+  <h2 id="dTitle">보고 한 종류 자세히</h2>
+  <div class="card" id="detail"><span class="muted">위 표에서 보고를 고르세요.</span></div>
+
+  <h2>최근 보고 (앱 피드)</h2>
+  <div class="card" id="feedBox"></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(function () {
+  "use strict";
+  var ST = { live: "동작", basic: "기본 카드", planned: "계획", none: "없음" };
+  var CH = [["telegram", "텔레그램"], ["web", "웹"], ["app", "앱"], ["fcm", "FCM 알림"]];
+  var TOKEN_KEY = "jjfeedtok";
+  var reg = null, items = [], byType = {}, sel = null, filter = "";
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function chip(st) { return el("span", "chip st-" + (st || "none"), ST[st] || "없음"); }
+  function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+  function fmt(ms) { var d = new Date(ms); return (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+  function T(id) { return (reg && reg.types.filter(function (t) { return t.id === id; })[0]) || { id: id, name: id, icon: "✉️" }; }
+
+  function tiles() {
+    var box = $("tiles"); box.textContent = "";
+    var ts = reg.types;
+    var cnt = function (ch, st) { return ts.filter(function (t) { return (t[ch] || {}).status === st; }).length; };
+    [[ts.length, "보고 종류"], [cnt("telegram", "live"), "텔레그램 동작"], [cnt("app", "basic") + cnt("app", "live"), "앱에 보임(기본 카드 이상)"],
+     [cnt("fcm", "planned"), "FCM 알림 계획"], [token() ? items.length : "—", token() ? "최근 보고(앱 피드)" : "최근 보고 — 연결 필요"]]
+      .forEach(function (a) { var c = el("div", "card tile"); c.appendChild(el("div", "n", String(a[0]))); c.appendChild(el("div", "l", a[1])); box.appendChild(c); });
+  }
+
+  function flow() {
+    var f = $("flow"); f.textContent = "";
+    var parts = [["수집", "날씨·시세·뉴스·메모리·알림 타이머·트레이더·쿠팡(neo)·세션·회의 녹음·내 지시"],
+                 ["보고 만들기", "브리핑·알림·작업 큐·세션 감시 스크립트"],
+                 ["한곳", "텔레그램 발송(tg_send) → 앱 피드 /hyun/feed 저장"],
+                 ["매체", "텔레그램 · 짭비서 앱 보고 탭 · 웹 대시보드 · FCM 폰 알림(계획)"]];
+    parts.forEach(function (p, i) {
+      var b = el("div", "box"); b.appendChild(el("b", "", p[0])); b.appendChild(document.createTextNode(p[1])); f.appendChild(b);
+      if (i < parts.length - 1) f.appendChild(el("span", "arrow", "→"));
+    });
+  }
+
+  function legend() {
+    var l = $("legend"); l.textContent = "";
+    ["live", "basic", "planned", "none"].forEach(function (s) { l.appendChild(chip(s)); });
+    l.appendChild(el("span", "muted", "  — 색과 글자로 함께 표시(색만으로 구분하지 않음)"));
+  }
+
+  function matrix() {
+    var tb = $("matrix"); tb.textContent = "";
+    reg.types.forEach(function (t) {
+      var tr = el("tr"); if (sel === t.id) tr.className = "sel";
+      var n = el("td"); n.appendChild(document.createTextNode(t.icon + " ")); n.appendChild(el("b", "", t.name));
+      if (byType[t.id]) n.appendChild(el("span", "muted", "  " + byType[t.id].length + "건"));
+      tr.appendChild(n);
+      tr.appendChild(el("td", "muted", t.schedule || "-"));
+      CH.forEach(function (c) { var td = el("td"); td.appendChild(chip((t[c[0]] || {}).status)); tr.appendChild(td); });
+      tr.onclick = function () { sel = t.id; matrix(); detail(); $("dTitle").scrollIntoView({ behavior: "smooth" }); };
+      tb.appendChild(tr);
+    });
+  }
+
+  function imgInto(parent, file) {
+    if (!file || !token()) return;
+    fetch("/hyun/feed/file/" + encodeURIComponent(file), { headers: { "X-Hyun-Token": token() } })
+      .then(function (r) { return r.ok ? r.blob() : null; })
+      .then(function (b) { if (b) { var im = el("img", "thumb"); im.src = URL.createObjectURL(b); im.alt = "보고 사진"; parent.appendChild(im); } })
+      .catch(function () {});
+  }
+
+  function detail() {
+    var t = T(sel), d = $("detail"); d.textContent = "";
+    $("dTitle").textContent = t.icon + " " + t.name + " — 매체별 화면";
+    var last = (byType[t.id] || [])[0];
+    var info = el("dl", "kv");
+    [["무엇", t.what], ["수집원", (t.collect || []).join(" · ")], ["주기", t.schedule], ["만드는 스크립트", (t.producers || []).join(" · ") || "-"],
+     ["타이머", (t.timers || []).join(" · ") || "-"], ["정본 문서", t.topic || "-"], ["도메인(프로젝트)", t.domain || "-"]]
+      .forEach(function (a) { info.appendChild(el("dt", "", a[0])); info.appendChild(el("dd", "", a[1] || "-")); });
+    d.appendChild(info);
+    var g = el("div", "detail-grid");
+
+    // 텔레그램
+    var m1 = el("div", "mock"); var h1 = el("h3", "", "텔레그램"); h1.appendChild(chip((t.telegram || {}).status)); m1.appendChild(h1);
+    var tg = el("div", "tg"); var bub = el("div", "bubble"); bub.appendChild(el("div", "who", "짭비스" + (last ? " · 실제 " + fmt(last.time) : " · 예시")));
+    bub.appendChild(document.createTextNode(last ? (last.body || last.title || "") : ((t.telegram || {}).sample || "-")));
+    if (last && last.images && last.images.length) imgInto(bub, last.images[0]);
+    tg.appendChild(bub); m1.appendChild(tg); m1.appendChild(el("div", "muted", "모양: " + ((t.telegram || {}).format || "-"))); g.appendChild(m1);
+
+    // 웹
+    var m2 = el("div", "mock"); var h2 = el("h3", "", "웹 대시보드"); h2.appendChild(chip((t.web || {}).status)); m2.appendChild(h2);
+    var w = el("div", "card"); w.appendChild(el("div", "", (t.web || {}).where || "-"));
+    w.appendChild(el("div", "muted", (t.web || {}).status === "live" ? "대시보드에서 지금 볼 수 있음" : "이 보고 전용 웹 화면은 아직 없음 — 이 페이지의 '최근 보고'에서는 보임"));
+    m2.appendChild(w); g.appendChild(m2);
+
+    // 앱
+    var m3 = el("div", "mock"); var h3 = el("h3", "", "짭비서 앱"); h3.appendChild(chip((t.app || {}).status)); m3.appendChild(h3);
+    var ph = el("div", "phone"); ph.appendChild(el("div", "bar", "보고 탭"));
+    var fc = el("div", "fcard"); fc.appendChild(el("div", "muted", t.icon + " " + t.name + (last ? " · " + fmt(last.time) : "")));
+    fc.appendChild(el("div", "t", last ? last.title : t.name + " (예시)"));
+    fc.appendChild(el("div", "b", last ? (last.summary || last.body || "") : ((t.telegram || {}).sample || "")));
+    if (last && last.images && last.images.length) imgInto(fc, last.images[0]);
+    ph.appendChild(fc); m3.appendChild(ph);
+    m3.appendChild(el("div", "muted", "전용 화면(계획): " + ((t.app || {}).screen || "-"))); g.appendChild(m3);
+
+    // FCM
+    var m4 = el("div", "mock"); var h4 = el("h3", "", "폰 알림(FCM)"); h4.appendChild(chip((t.fcm || {}).status)); m4.appendChild(h4);
+    var nt = el("div", "notif"); nt.appendChild(el("div", "app", "짭비서 · 지금 · 중요도 " + ((t.fcm || {}).priority || "normal")));
+    nt.appendChild(el("b", "", t.icon + " " + (last ? last.title : t.name)));
+    nt.appendChild(el("div", "muted", "누르면 앱 보고 탭의 이 항목으로"));
+    m4.appendChild(nt); g.appendChild(m4);
+    d.appendChild(g);
+  }
+
+  function pairBox(box, msg) {
+    var p = el("div", "pair");
+    p.appendChild(el("p", "", "최근 보고에는 실제 메시지가 들어 있어 연결이 필요합니다. 텔레그램에 /앱연결 을 보내면 6자리 코드가 와요(10분)."));
+    var inp = el("input"); inp.inputMode = "numeric"; inp.maxLength = 6; inp.placeholder = "000000"; inp.setAttribute("aria-label", "연결 코드 6자리");
+    var b = el("button", "", "연결");
+    var out = el("div", "muted", msg || "");
+    b.onclick = function () {
+      fetch("/hyun/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: inp.value.trim(), name: "web-reports" }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.token) { localStorage.setItem(TOKEN_KEY, j.token); loadFeed(); } else { out.textContent = "실패: " + (j.error || "알 수 없음") + (j.left != null ? " (남은 시도 " + j.left + ")" : ""); } })
+        .catch(function () { out.textContent = "연결 실패 — jjabbis.samohao.cc 주소에서 열었는지 확인"; });
+    };
+    p.appendChild(inp); p.appendChild(document.createTextNode(" ")); p.appendChild(b); p.appendChild(out);
+    box.appendChild(p);
+  }
+
+  function bars(box) {
+    var wrap = el("div", "bars"); var max = 1;
+    var rows = reg.types.map(function (t) { var n = (byType[t.id] || []).length; if (n > max) max = n; return [t, n]; }).filter(function (r) { return r[1] > 0; });
+    if (!rows.length) return;
+    box.appendChild(el("div", "muted", "보고 종류별 건수(피드에 남은 최근 500건·30일)"));
+    rows.sort(function (a, b) { return b[1] - a[1]; }).forEach(function (r) {
+      var row = el("div", "row"); row.appendChild(el("div", "", r[0].icon + " " + r[0].name + "  " + r[1]));
+      var tr = el("div", "track"); var f = el("div", "fill"); f.style.width = (r[1] / max * 100) + "%"; tr.appendChild(f); row.appendChild(tr);
+      row.onmousemove = function (e) { var tp = $("tip"); tp.textContent = r[0].name + ": " + r[1] + "건"; tp.style.display = "block"; tp.style.left = (e.clientX + 12) + "px"; tp.style.top = (e.clientY + 12) + "px"; };
+      row.onmouseleave = function () { $("tip").style.display = "none"; };
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+
+  function timeline() {
+    var box = $("feedBox"); box.textContent = "";
+    if (!token()) { pairBox(box); return; }
+    bars(box);
+    var fl = el("div", "filters"); fl.style.marginTop = "12px";
+    var mk = function (id, label) { var b = el("button", filter === id ? "on" : "", label); b.onclick = function () { filter = id; timeline(); }; fl.appendChild(b); };
+    mk("", "전체 " + items.length);
+    reg.types.forEach(function (t) { if (byType[t.id]) mk(t.id, t.icon + " " + t.name + " " + byType[t.id].length); });
+    box.appendChild(fl);
+    var list = items.filter(function (i) { return !filter || i.type === filter; }).slice(0, 80);
+    if (!list.length) box.appendChild(el("div", "muted", "아직 보고가 없어요."));
+    list.forEach(function (i) {
+      var t = T(i.type), row = el("div", "tl-item");
+      row.appendChild(el("div", "when", fmt(i.time)));
+      var c = el("div"); var hd = el("div", "ttl", t.icon + " " + (i.title || t.name)); c.appendChild(hd);
+      c.appendChild(el("div", "muted", t.name + (i.source ? " · " + i.source : "")));
+      c.appendChild(el("div", "body", i.body || i.summary || ""));
+      if (i.images && i.images.length) imgInto(c, i.images[0]);
+      row.appendChild(c); row.onclick = function () { row.classList.toggle("open"); };
+      box.appendChild(row);
+    });
+    var off = el("button", "btn ghost", "이 브라우저 연결 끊기"); off.style.marginTop = "10px";
+    off.onclick = function () { localStorage.removeItem(TOKEN_KEY); items = []; byType = {}; render(); };
+    box.appendChild(off);
+  }
+
+  function loadFeed() {
+    if (!token()) { render(); return; }
+    fetch("/hyun/feed?since=0&limit=100", { headers: { "X-Hyun-Token": token() } })
+      .then(function (r) { if (r.status === 401 || r.status === 403) { localStorage.removeItem(TOKEN_KEY); throw new Error("auth"); } return r.json(); })
+      .then(function (j) {
+        items = (j.items || []).slice().reverse(); byType = {};
+        items.forEach(function (i) { (byType[i.type] = byType[i.type] || []).push(i); });
+        render();
+      })
+      .catch(function () { render(); });
+  }
+
+  function render() { tiles(); flow(); legend(); matrix(); if (sel) detail(); timeline(); }
+
+  fetch("report_types.json?ts=" + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
+    reg = j; $("upd").textContent = "등록부 " + (j.updated || "") + " · " + j.types.length + "종";
+    sel = j.types[0].id; loadFeed();
+    setInterval(loadFeed, 60000);
+  }).catch(function () { $("detail").textContent = "report_types.json을 못 읽었어요."; });
+})();
+</script>
+</body>
+</html>

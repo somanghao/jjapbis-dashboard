@@ -220,7 +220,8 @@
     return '<div class="dash">' +
       '<header class="dash-top"><div class="dash-brand">🤖 짭비스</div>' +
       '<div class="dash-gen">' + esc(d.generated_short) + " 갱신" + (d.services_ok ? " · 시스템 정상" : " · ⚠️ 시스템 이상") + "</div>" +
-      '<div class="skin-pick"><a class="skin-toggle" id="appDl" style="display:none;text-decoration:none;margin-right:6px" title="짭비서 앱 받기">📱</a>' +
+      '<div class="skin-pick"><a class="skin-toggle" href="reports.html" style="text-decoration:none;margin-right:6px" title="짭비스 보고 지도 — 보고 타입·매체별 화면·최근 보고">📨</a>' +
+      '<a class="skin-toggle" id="appDl" style="display:none;text-decoration:none;margin-right:6px" title="짭비서 앱 받기">📱</a>' +
       '<button class="skin-toggle" id="skinToggle" title="스킨 전환" aria-label="스킨 전환">🎨</button>' +
       '<div class="skin-menu" id="skinMenu">' + skinOpts + "</div></div>" +
       '</header>' +
