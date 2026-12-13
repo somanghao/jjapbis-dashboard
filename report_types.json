@@ -1,173 +1,600 @@
 {
   "_doc": "짭비스 보고 타입 등록부 — 보고 종류마다 수집원·주기·만드는 스크립트·매체별(텔레그램·웹·앱·FCM) 모양과 상태. 대시보드(reports.html)·피드(feed_post.py type)·토픽 문서가 이 한 파일을 기준으로 한다. 새 보고 종류 = 여기 한 항목 + feed_post.py SOURCE_TYPE 한 줄. 정본 문서: guidelines/reports.md",
-  "_status": {"live": "동작 중", "basic": "기본 카드(1단계)", "planned": "계획", "none": "없음"},
+  "_status": {
+    "live": "동작 중",
+    "basic": "기본 카드(1단계)",
+    "planned": "계획",
+    "none": "없음"
+  },
   "updated": "2026-12-13",
   "types": [
     {
-      "id": "morning", "name": "아침 브리핑", "icon": "🌅", "domain": "briefing",
+      "id": "morning",
+      "name": "아침 브리핑",
+      "icon": "🌅",
+      "domain": "briefing",
       "what": "하루 시작 정보 — 날씨·코인·환율·뉴스 요약",
-      "collect": ["날씨(data_fetch weather)", "코인 시세(data_fetch coins)", "환율(data_fetch fx)", "뉴스(AI 요약, sonnet)"],
-      "schedule": "매일 07:00", "timers": ["jjapbis-cron-weather.timer"], "producers": ["bin/briefing_morning.sh"],
-      "telegram": {"status": "live", "format": "섹션 이모지 + 여러 줄 텍스트", "sample": "🌅 좋은 아침이에요\n☀️ 수원 3°/9° 맑음, 비 0%\n₿ BTC 6,506만 +1.2% · Ξ ETH …\n💱 1달러 1,388원\n📰 뉴스 5줄"},
-      "web": {"status": "none", "where": "-"},
-      "app": {"status": "basic", "screen": "날씨 큰 카드(아이콘·지금/최고/최저·비) + 코인·환율 3칸(등락 색) + 뉴스 5줄(누르면 원문)"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "날씨(data_fetch weather)",
+        "코인 시세(data_fetch coins)",
+        "환율(data_fetch fx)",
+        "뉴스(AI 요약, sonnet)",
+        "오늘 일정(schedule_report)"
+      ],
+      "schedule": "매일 07:00",
+      "timers": [
+        "jjapbis-cron-weather.timer"
+      ],
+      "producers": [
+        "bin/briefing_morning.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "섹션 이모지 + 여러 줄 텍스트",
+        "sample": "🌅 좋은 아침이에요\n☀️ 수원 3°/9° 맑음, 비 0%\n₿ BTC 6,506만 +1.2% · Ξ ETH …\n💱 1달러 1,388원\n📰 뉴스 5줄"
+      },
+      "web": {
+        "status": "none",
+        "where": "-"
+      },
+      "app": {
+        "status": "live",
+        "screen": "아침 카드: 날씨 2곳·코인 3·환율 4·오늘 일정·뉴스 — data{weather[],coins[],fx[],schedule{},news_text}"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/scripts.md"
     },
     {
-      "id": "todo", "name": "할 일·주간 정리", "icon": "✅", "domain": "memory",
+      "id": "todo",
+      "name": "할 일·주간 정리",
+      "icon": "✅",
+      "domain": "memory",
       "what": "오늘 할 일·이번 주 알림·놓친 요청, 일요일 할 일 전체",
-      "collect": ["개인 메모리 todos.md·open_items.md", "reminders_view(이번 주 알림)"],
-      "schedule": "매일 09:00 · 일 21:00", "timers": ["jjapbis-cron-ideas-todos.timer", "jjapbis-cron-todos-weekly.timer"], "producers": ["bin/briefing_ideas_todos.sh", "bin/todos_weekly.sh"],
-      "telegram": {"status": "live", "format": "목록 텍스트(- 항목)", "sample": "📋 오늘 할 일\n- 로또 30분 개선 버튼(12/19 20:00 전)\n- 쿠팡 국수 결제\n⏰ 이번 주 알림 3건"},
-      "web": {"status": "live", "where": "대시보드 ✅ 할 일 탭 · 🏠 이번 주 알림"},
-      "app": {"status": "basic", "screen": "체크리스트(누르면 완료 → todos 반영) + 이번 주 알림 타임라인 + 놓친 요청 배지"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "개인 메모리 todos.md·open_items.md",
+        "reminders_view(이번 주 알림)"
+      ],
+      "schedule": "매일 09:00 · 일 21:00",
+      "timers": [
+        "jjapbis-cron-ideas-todos.timer",
+        "jjapbis-cron-todos-weekly.timer"
+      ],
+      "producers": [
+        "bin/briefing_ideas_todos.sh",
+        "bin/todos_weekly.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "목록 텍스트(- 항목)",
+        "sample": "📋 오늘 할 일\n- 로또 30분 개선 버튼(12/19 20:00 전)\n- 쿠팡 국수 결제\n⏰ 이번 주 알림 3건"
+      },
+      "web": {
+        "status": "live",
+        "where": "대시보드 ✅ 할 일 탭 · 🏠 이번 주 알림"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "체크리스트(누르면 완료 → todos 반영) + 이번 주 알림 타임라인 + 놓친 요청 배지"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/telegram.md"
     },
     {
-      "id": "stock", "name": "주식·시황", "icon": "📊", "domain": "briefing",
+      "id": "stock",
+      "name": "주식·시황",
+      "icon": "📊",
+      "domain": "briefing",
       "what": "장 시작 주식 브리핑, 점심 시황",
-      "collect": ["data_fetch stocks-kr·stocks-us", "portfolio.py"],
-      "schedule": "평일 09:30 · 매일 13:00", "timers": ["jjapbis-cron-stocks.timer", "jjapbis-cron-lunch.timer"], "producers": ["bin/briefing_stocks.sh", "bin/briefing_lunch.sh"],
-      "telegram": {"status": "live", "format": "지수·종목 등락 텍스트", "sample": "📊 코스피 2,612 (+0.8%)\n나스닥 18,420 (-0.3%)\n관심 종목 …"},
-      "web": {"status": "none", "where": "-"},
-      "app": {"status": "basic", "screen": "지수 칸(등락 색) + 종목 표 + 등락 막대, 점심은 3줄 요약"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "data_fetch stocks-kr·stocks-us",
+        "portfolio.py"
+      ],
+      "schedule": "평일 09:30 · 매일 13:00",
+      "timers": [
+        "jjapbis-cron-stocks.timer",
+        "jjapbis-cron-lunch.timer"
+      ],
+      "producers": [
+        "bin/briefing_stocks.sh",
+        "bin/briefing_lunch.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "지수·종목 등락 텍스트",
+        "sample": "📊 코스피 2,612 (+0.8%)\n나스닥 18,420 (-0.3%)\n관심 종목 …"
+      },
+      "web": {
+        "status": "none",
+        "where": "-"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "지수 칸(등락 색) + 종목 표 + 등락 막대, 점심은 3줄 요약"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/data-sources.md"
     },
     {
-      "id": "alert", "name": "알림", "icon": "⏰", "domain": "schedule",
+      "id": "alert",
+      "name": "알림",
+      "icon": "⏰",
+      "domain": "schedule",
       "what": "사용자가 건 알림·반복 알림·로또·메노 토요 알림·앱이 못 울린 알림 받침·PL 일기",
-      "collect": ["reminder-*.timer 84개(사용자가 건 알림)", "앱 tasks.json(앱 알림)"],
-      "schedule": "알림마다 · 토 10:00/11:00/18:00 · 매일 09:00(PL 일기) · 매분(앱 받침)", "timers": ["reminder-*.timer", "jjapbis-cron-lotto-am.timer", "jjapbis-cron-lotto-pm.timer", "jjapbis-cron-makenovel.timer", "jjapbis-pl-diary.timer", "jjapbis-app-remind-sync.timer", "jjapbis-cron-chief-biweekly.timer"],
-      "producers": ["bin/reminder_send.sh", "bin/static_msg.sh", "bin/app_reminders_sync.py", "bin/chief_meeting_biweekly.sh"],
-      "telegram": {"status": "live", "format": "⏰ 한두 줄", "sample": "⏰ 내일 아침 7시예요, 일어날 시간이에요"},
-      "web": {"status": "live", "where": "대시보드 ⏰ 알림 탭 · 🏠 이번 주 알림"},
-      "app": {"status": "basic", "screen": "큰 알림 카드(시각·내용·남은 시간) + [확인][10분 뒤][끝냄]"},
-      "fcm": {"status": "planned", "priority": "high"},
+      "collect": [
+        "reminder-*.timer 84개(사용자가 건 알림)",
+        "앱 tasks.json(앱 알림)"
+      ],
+      "schedule": "알림마다 · 토 10:00/11:00/18:00 · 매일 09:00(PL 일기) · 매분(앱 받침)",
+      "timers": [
+        "reminder-*.timer",
+        "jjapbis-cron-lotto-am.timer",
+        "jjapbis-cron-lotto-pm.timer",
+        "jjapbis-cron-makenovel.timer",
+        "jjapbis-pl-diary.timer",
+        "jjapbis-app-remind-sync.timer",
+        "jjapbis-cron-chief-biweekly.timer"
+      ],
+      "producers": [
+        "bin/reminder_send.sh",
+        "bin/static_msg.sh",
+        "bin/app_reminders_sync.py",
+        "bin/chief_meeting_biweekly.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "⏰ 한두 줄",
+        "sample": "⏰ 내일 아침 7시예요, 일어날 시간이에요"
+      },
+      "web": {
+        "status": "live",
+        "where": "대시보드 ⏰ 알림 탭 · 🏠 이번 주 알림"
+      },
+      "app": {
+        "status": "live",
+        "screen": "큰 알림 카드 + [10분 뒤][끝냄] → 짭비스 반영(feed_actions) — data{alert_id,source,at_ms,text,actions}"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "high"
+      },
       "topic": "guidelines/telegram.md"
     },
     {
-      "id": "idea", "name": "아이디어·결정할 것", "icon": "💡", "domain": "memory",
+      "id": "idea",
+      "name": "아이디어·결정할 것",
+      "icon": "💡",
+      "domain": "memory",
       "what": "기록한 아이디어·떠다니는 결정·다시 볼 지난 알림",
-      "collect": ["개인 메모리 idea-*.md", "open_items.md", "wiki/reminder-archive.md"],
-      "schedule": "매일 09:00(할 일 브리핑에 포함)", "timers": ["jjapbis-cron-ideas-todos.timer"], "producers": ["bin/briefing_ideas_todos.sh"],
-      "telegram": {"status": "live", "format": "할 일 브리핑 안 💡 절", "sample": "💡 아이디어\n- SOOP 플레이오프\n- AI로 SOOP 스트리밍 자동화"},
-      "web": {"status": "live", "where": "대시보드 💡 아이디어 탭 · 🏠 결정할 것"},
-      "app": {"status": "planned", "screen": "아이디어 카드(제목·한 줄·상태) + [중요][보류][버려] → 상태 반영"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "개인 메모리 idea-*.md",
+        "open_items.md",
+        "wiki/reminder-archive.md"
+      ],
+      "schedule": "매일 09:00(할 일 브리핑에 포함)",
+      "timers": [
+        "jjapbis-cron-ideas-todos.timer"
+      ],
+      "producers": [
+        "bin/briefing_ideas_todos.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "할 일 브리핑 안 💡 절",
+        "sample": "💡 아이디어\n- SOOP 플레이오프\n- AI로 SOOP 스트리밍 자동화"
+      },
+      "web": {
+        "status": "live",
+        "where": "대시보드 💡 아이디어 탭 · 🏠 결정할 것"
+      },
+      "app": {
+        "status": "planned",
+        "screen": "아이디어 카드(제목·한 줄·상태) + [중요][보류][버려] → 상태 반영"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/dashboard.md"
     },
     {
-      "id": "schedule", "name": "일정", "icon": "📅", "domain": "schedule",
+      "id": "schedule",
+      "name": "일정",
+      "icon": "📅",
+      "domain": "schedule",
       "what": "오늘·이번 주 일정(폰 캘린더 + 짭비스 알림 + 예약 지시) — 새로 만드는 보고",
-      "collect": ["앱이 보내는 폰 캘린더(앱 맥락)", "reminders_view", "reminder-* 예약 지시(peer_scheduled)"],
-      "schedule": "아침 브리핑에 포함 + \"오늘 일정\"이라고 하면 바로", "timers": [], "producers": [],
-      "telegram": {"status": "planned", "format": "시각순 목록", "sample": "📅 오늘 일정\n10:00 치프 회의\n18:00 로또 마지막 알림"},
-      "web": {"status": "planned", "where": "대시보드(계획)"},
-      "app": {"status": "planned", "screen": "오늘 세로 타임라인(일정·알림·예약 지시 색 구분) + 주간 7칸 — 현비서 scheduleCard 재사용 검토"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "reminders_view(알림·앱 알림)",
+        "예약 지시(peer_scheduled)",
+        "폰 캘린더(앱 v0.11 POST /hyun/calendar)"
+      ],
+      "schedule": "아침 브리핑에 포함 · /일정·'오늘 일정'(7일은 /일정 주간)",
+      "timers": [],
+      "producers": [
+        "bin/schedule_report.py",
+        "bin/briefing_morning.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "시각순 목록(종류: 캘린더·알림·앱 알림·예약 지시)",
+        "sample": "📅 오늘 일정\n10:00 치프 회의\n18:00 로또 마지막 알림"
+      },
+      "web": {
+        "status": "planned",
+        "where": "대시보드(계획)"
+      },
+      "app": {
+        "status": "live",
+        "screen": "오늘 세로 타임라인(일정·알림·예약 지시 색 구분) + 주간 7칸 — 현비서 scheduleCard 재사용 검토"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/reports.md"
     },
     {
-      "id": "trading", "name": "트레이딩", "icon": "📈", "domain": "trading",
+      "id": "trading",
+      "name": "트레이딩",
+      "icon": "📈",
+      "domain": "trading",
       "what": "트레이더 대시보드 캡처·만기 확인 결과",
-      "collect": ["maketrader dashboard/state.json(20초 동기화)", "바이낸스 공개 시세", "대시보드 :8787 캡처"],
-      "schedule": "원할 때(/트레이더) · 12/24 10:07 만기 확인", "timers": ["reminder-trader-dec-expiry-20261224.timer"], "producers": ["bin/trader_brief.py", "bin/peer_scheduled.sh"],
-      "telegram": {"status": "live", "format": "캡처 사진 1장 + 시각", "sample": "[사진] 📈 트레이딩 화면 12/13 11:45"},
-      "web": {"status": "live", "where": "트레이더 대시보드 :8787(별도)"},
-      "app": {"status": "basic", "screen": "캡처(확대) + 숫자 3칸(평가·손익%·주문 가능) + 포지션 카드(청산까지 % 게이지·만기 D-day)"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "maketrader dashboard/state.json(20초 동기화)",
+        "바이낸스 공개 시세",
+        "대시보드 :8787 캡처"
+      ],
+      "schedule": "원할 때(/트레이더) · 12/24 10:07 만기 확인",
+      "timers": [
+        "reminder-trader-dec-expiry-20261224.timer"
+      ],
+      "producers": [
+        "bin/trader_brief.py",
+        "bin/peer_scheduled.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "캡처 사진 1장 + 시각",
+        "sample": "[사진] 📈 트레이딩 화면 12/13 11:45"
+      },
+      "web": {
+        "status": "live",
+        "where": "트레이더 대시보드 :8787(별도)"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "캡처(확대) + 숫자 3칸(평가·손익%·주문 가능) + 포지션 카드(청산까지 % 게이지·만기 D-day)"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/peer-sessions.md"
     },
     {
-      "id": "shopping", "name": "쇼핑", "icon": "🛒", "domain": "shopping",
+      "id": "shopping",
+      "name": "쇼핑",
+      "icon": "🛒",
+      "domain": "shopping",
       "what": "쿠팡 등 쇼핑 — 찾기·비교·추천·장바구니 결과(결제는 사용자)",
-      "collect": ["BrowserOS neo(쿠팡 로그인)", "주문목록·상품 페이지"],
-      "schedule": "시킬 때(앱·텔레그램 → 작업 큐)", "timers": [], "producers": ["bin/worker_daemon.sh(작업 큐)"],
-      "telegram": {"status": "live", "format": "작업 결과 텍스트", "sample": "🛒 오뚜기 옛날 소면 1.5kg×2 담음 9,530원(100g당 318원)\n추천 이유: 지난 구매 주기 3달"},
-      "web": {"status": "none", "where": "-"},
-      "app": {"status": "planned", "screen": "상품 카드(사진·이름·옵션·가격·단위가) + 상태 칩(장바구니 담음/결제 필요) + 추천 이유 + [쿠팡 열기]"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "BrowserOS neo(쿠팡 로그인)",
+        "주문목록·상품 페이지"
+      ],
+      "schedule": "시킬 때(앱·텔레그램 → 작업 큐)",
+      "timers": [],
+      "producers": [
+        "bin/worker_daemon.sh(작업 큐)"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "작업 결과 텍스트",
+        "sample": "🛒 오뚜기 옛날 소면 1.5kg×2 담음 9,530원(100g당 318원)\n추천 이유: 지난 구매 주기 3달"
+      },
+      "web": {
+        "status": "none",
+        "where": "-"
+      },
+      "app": {
+        "status": "planned",
+        "screen": "상품 카드(사진·이름·옵션·가격·단위가) + 상태 칩(장바구니 담음/결제 필요) + 추천 이유 + [쿠팡 열기]"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/browser.md"
     },
     {
-      "id": "task", "name": "맡긴 일 결과", "icon": "🧰", "domain": "core",
+      "id": "task",
+      "name": "맡긴 일 결과",
+      "icon": "🧰",
+      "domain": "core",
       "what": "앱·텔레그램에서 맡긴 일의 작업 큐 결과",
-      "collect": ["tasks/ 큐 → 워커(AI)"],
-      "schedule": "시킬 때", "timers": [], "producers": ["bin/worker_daemon.sh", "bin/app_daemon.py(📱 앱 지시)"],
-      "telegram": {"status": "live", "format": "시작·진행(5분)·완료 텍스트", "sample": "✅ 쿠팡 국수 주문·배송 상태 확인 완료\n12/12 결제 없음 — 장바구니 2개 그대로"},
-      "web": {"status": "none", "where": "-"},
-      "app": {"status": "basic", "screen": "요청 원문 → 상태(맡김/진행/완료/막힘) → 결과 요약·이미지·링크, 막히면 결정 버튼"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "tasks/ 큐 → 워커(AI)"
+      ],
+      "schedule": "시킬 때",
+      "timers": [],
+      "producers": [
+        "bin/worker_daemon.sh",
+        "bin/app_daemon.py(📱 앱 지시)"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "시작·진행(5분)·완료 텍스트",
+        "sample": "✅ 쿠팡 국수 주문·배송 상태 확인 완료\n12/12 결제 없음 — 장바구니 2개 그대로"
+      },
+      "web": {
+        "status": "none",
+        "where": "-"
+      },
+      "app": {
+        "status": "live",
+        "screen": "맡긴 일 카드 하나(같은 task_id 묶음): 맡김→진행→완료/막힘 + 실패면 [다시 시도] — data{task_id,state,title,retryable}"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/tasks-queue.md"
     },
     {
-      "id": "session", "name": "세션 보고", "icon": "🖥️", "domain": "projects",
+      "id": "session",
+      "name": "세션 보고",
+      "icon": "🖥️",
+      "domain": "projects",
       "what": "로또·트레이더·앱 Claude Code 세션 작업 끝·열림·닫힘",
-      "collect": ["~/.claude/sessions·대화 기록(turn_duration)"],
-      "schedule": "2분마다 확인", "timers": ["jjapbis-peer-sessions.timer"], "producers": ["bin/peer_sessions.py"],
-      "telegram": {"status": "live", "format": "🎰/📈/📱 + 요청 + 답 900자", "sample": "🎰 로또 세션(Orca) 작업 끝 (22:00, 3분)\n요청: …\n버튼으로 30분씩만 도는 방식으로 바꿨습니다…"},
-      "web": {"status": "none", "where": "-"},
-      "app": {"status": "basic", "screen": "프로젝트 아이콘 + 요청·답 요약 + [세션에 답하기]"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "~/.claude/sessions·대화 기록(turn_duration)"
+      ],
+      "schedule": "2분마다 확인",
+      "timers": [
+        "jjapbis-peer-sessions.timer"
+      ],
+      "producers": [
+        "bin/peer_sessions.py"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "🎰/📈/📱 + 요청 + 답 900자",
+        "sample": "🎰 로또 세션(Orca) 작업 끝 (22:00, 3분)\n요청: …\n버튼으로 30분씩만 도는 방식으로 바꿨습니다…"
+      },
+      "web": {
+        "status": "none",
+        "where": "-"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "프로젝트 아이콘 + 요청·답 요약 + [세션에 답하기]"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/peer-sessions.md"
     },
     {
-      "id": "meeting", "name": "회의록", "icon": "🎙️", "domain": "meeting",
+      "id": "meeting",
+      "name": "녹음·회의록",
+      "icon": "🎙️",
+      "domain": "meeting",
       "what": "앱으로 녹음한 회의 → 받아쓰기 → 회의록",
-      "collect": ["앱 녹음 조각(/hyun/meeting)", "faster-whisper 받아쓰기", "AI 회의록(opus)"],
-      "schedule": "회의 끝날 때", "timers": [], "producers": ["bin/meeting_worker.py"],
-      "telegram": {"status": "live", "format": "회의록 전문 텍스트", "sample": "🎙️ 회의록 — AI 회의 (12/13 14:00, 52분)\n요약 …\n결정 …\n할 일 …"},
-      "web": {"status": "none", "where": "-"},
-      "app": {"status": "basic", "screen": "제목·시간 + 요약·결정·할 일 + 전문"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "앱 녹음 조각(/hyun/meeting)",
+        "faster-whisper 받아쓰기",
+        "AI 회의록(opus)"
+      ],
+      "schedule": "회의 끝날 때",
+      "timers": [],
+      "producers": [
+        "bin/meeting_worker.py"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "회의록 전문 텍스트",
+        "sample": "🎙️ 회의록 — AI 회의 (12/13 14:00, 52분)\n요약 …\n결정 …\n할 일 …"
+      },
+      "web": {
+        "status": "none",
+        "where": "-"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "제목·시간 + 요약·결정·할 일 + 전문"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/app.md"
     },
     {
-      "id": "review", "name": "자가 점검", "icon": "🔍", "domain": "memory",
+      "id": "walk",
+      "name": "산책",
+      "icon": "🚶",
+      "domain": "records",
+      "what": "앱이 올린 산책·조깅 — 압축 경로(polyline)를 짭비스가 OSM 지도 이미지로 그려 보냄 · 거리·시간·평속·뛴 거리·스프린트",
+      "collect": [
+        "앱 GPS(도플러 속도 적분) → 경로 단순화 + polyline 압축 요약을 서버로"
+      ],
+      "schedule": "산책 '종료' 때(앱이 올리면 바로)",
+      "timers": [
+        "jjapbis-walk-report.path"
+      ],
+      "producers": [
+        "bin/walk_report.py"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "지도 사진 + 거리·시간·평속 한 줄",
+        "sample": "[지도] 🚶 산책 3.2km · 41분 · 평속 4.7km/h"
+      },
+      "web": {
+        "status": "live",
+        "where": "보고 지도·최근 보고(사진)"
+      },
+      "app": {
+        "status": "live",
+        "screen": "앱 안 산책 지도·그날 목록·날짜별 표(v0.5~v0.8.1) — 보고 카드는 계획"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
+      "topic": "guidelines/app.md"
+    },
+    {
+      "id": "review",
+      "name": "자가 점검",
+      "icon": "🔍",
+      "domain": "memory",
       "what": "하루 대화 점검 — 놓친 요청·약속·선호 패턴",
-      "collect": ["logs/chat/YYYY-MM-DD.jsonl(텔레그램·디스코드·앱)"],
-      "schedule": "매일 23:00", "timers": ["jjapbis-cron-daily-review.timer"], "producers": ["bin/daily_review.sh"],
-      "telegram": {"status": "live", "format": "점검 요약 텍스트", "sample": "🔍 오늘 점검\n놓친 요청 0 · 새 약속 2 · 선호 후보 1"},
-      "web": {"status": "live", "where": "대시보드 🏠 결정할 것(open_items)"},
-      "app": {"status": "basic", "screen": "놓친 것·약속·패턴 3구역"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "logs/chat/YYYY-MM-DD.jsonl(텔레그램·디스코드·앱)"
+      ],
+      "schedule": "매일 23:00",
+      "timers": [
+        "jjapbis-cron-daily-review.timer"
+      ],
+      "producers": [
+        "bin/daily_review.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "점검 요약 텍스트",
+        "sample": "🔍 오늘 점검\n놓친 요청 0 · 새 약속 2 · 선호 후보 1"
+      },
+      "web": {
+        "status": "live",
+        "where": "대시보드 🏠 결정할 것(open_items)"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "놓친 것·약속·패턴 3구역"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/scripts.md"
     },
     {
-      "id": "system", "name": "시스템", "icon": "🛠️", "domain": "ops",
+      "id": "system",
+      "name": "시스템",
+      "icon": "🛠️",
+      "domain": "ops",
       "what": "장애·자가 복구·키링·배포 실패·앱 게시·makenovel 새 지시",
-      "collect": ["systemctl·로그(healthcheck)", "키링 상태", "GitHub 배포 결과", "makenovel 협업 폴더"],
-      "schedule": "매시 정각(헬스체크) · 10분마다(makenovel) · 일이 생길 때", "timers": ["jjapbis-cron-healthcheck.timer", "jjapbis-cron-makenovel-watch.timer", "jjapbis-cron-dashboard-deploy.timer"],
-      "producers": ["bin/healthcheck.sh", "bin/keyring_unlock.py", "bin/deploy_dashboard_gh.sh", "bin/app_publish.sh", "bin/makenovel_watch.sh"],
-      "telegram": {"status": "live", "format": "⚠️/✅ 한두 줄", "sample": "✅ 게시: v0.9 (code 12) → jjabbis.samohao.cc/app/jjapbiseo-0.9.apk"},
-      "web": {"status": "live", "where": "대시보드 상단 서비스 상태(이상 있을 때만)"},
-      "app": {"status": "basic", "screen": "빨강/노랑 배너 + 원인 한 줄 + 조치 버튼"},
-      "fcm": {"status": "planned", "priority": "high"},
+      "collect": [
+        "systemctl·로그(healthcheck)",
+        "키링 상태",
+        "GitHub 배포 결과",
+        "makenovel 협업 폴더"
+      ],
+      "schedule": "매시 정각(헬스체크) · 10분마다(makenovel) · 일이 생길 때",
+      "timers": [
+        "jjapbis-cron-healthcheck.timer",
+        "jjapbis-cron-makenovel-watch.timer",
+        "jjapbis-cron-dashboard-deploy.timer"
+      ],
+      "producers": [
+        "bin/healthcheck.sh",
+        "bin/keyring_unlock.py",
+        "bin/deploy_dashboard_gh.sh",
+        "bin/app_publish.sh",
+        "bin/makenovel_watch.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "⚠️/✅ 한두 줄",
+        "sample": "✅ 게시: v0.9 (code 12) → jjabbis.samohao.cc/app/jjapbiseo-0.9.apk"
+      },
+      "web": {
+        "status": "live",
+        "where": "대시보드 상단 서비스 상태(이상 있을 때만)"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "빨강/노랑 배너 + 원인 한 줄 + 조치 버튼"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "high"
+      },
       "topic": "guidelines/healthcheck.md"
     },
     {
-      "id": "chat", "name": "대화 답", "icon": "💬", "domain": "core",
+      "id": "chat",
+      "name": "대화 답",
+      "icon": "💬",
+      "domain": "core",
       "what": "텔레그램에서 물은 말에 대한 짭비스 답",
-      "collect": ["텔레그램 메시지 → AI(ai_run.sh chat)"],
-      "schedule": "물을 때", "timers": [], "producers": ["bin/chat_daemon.sh"],
-      "telegram": {"status": "live", "format": "대화 텍스트", "sample": "고장 아니야. 부팅할 때 크롬 원격 데스크톱이 먼저 로그인해 두는데…"},
-      "web": {"status": "live", "where": "대시보드 💬 대화 탭"},
-      "app": {"status": "basic", "screen": "말풍선(사용자·짭비스) — 필터로 숨기기 가능"},
-      "fcm": {"status": "none", "priority": "normal"},
+      "collect": [
+        "텔레그램 메시지 → AI(ai_run.sh chat)"
+      ],
+      "schedule": "물을 때",
+      "timers": [],
+      "producers": [
+        "bin/chat_daemon.sh"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "대화 텍스트",
+        "sample": "고장 아니야. 부팅할 때 크롬 원격 데스크톱이 먼저 로그인해 두는데…"
+      },
+      "web": {
+        "status": "live",
+        "where": "대시보드 💬 대화 탭"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "말풍선(사용자·짭비스) — 필터로 숨기기 가능"
+      },
+      "fcm": {
+        "status": "none",
+        "priority": "normal"
+      },
       "topic": "guidelines/telegram.md"
     },
     {
-      "id": "message", "name": "기타 메시지", "icon": "✉️", "domain": "core",
+      "id": "message",
+      "name": "기타 메시지",
+      "icon": "✉️",
+      "domain": "core",
       "what": "보낸 스크립트를 알 수 없는 메시지(수동 발송 등)",
-      "collect": ["-"],
-      "schedule": "-", "timers": [], "producers": ["bin/tg_send.sh 직접 호출"],
-      "telegram": {"status": "live", "format": "그대로", "sample": "🧪 [시험] 보고 피드 1단계"},
-      "web": {"status": "none", "where": "-"},
-      "app": {"status": "basic", "screen": "기본 카드"},
-      "fcm": {"status": "planned", "priority": "normal"},
+      "collect": [
+        "-"
+      ],
+      "schedule": "-",
+      "timers": [],
+      "producers": [
+        "bin/tg_send.sh 직접 호출"
+      ],
+      "telegram": {
+        "status": "live",
+        "format": "그대로",
+        "sample": "🧪 [시험] 보고 피드 1단계"
+      },
+      "web": {
+        "status": "none",
+        "where": "-"
+      },
+      "app": {
+        "status": "basic",
+        "screen": "기본 카드"
+      },
+      "fcm": {
+        "status": "live",
+        "priority": "normal"
+      },
       "topic": "guidelines/app.md"
     }
   ]

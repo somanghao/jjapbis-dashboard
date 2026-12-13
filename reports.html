@@ -84,6 +84,21 @@
   .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .filters button { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 14px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
   .filters button.on { background: var(--series-1); color: #fff; border-color: var(--series-1); }
+  .car { outline: none; touch-action: pan-y; }
+  .car:focus-visible { box-shadow: 0 0 0 2px var(--series-1); }
+  .car-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+  .car-btn { height: 40px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface-0); color: var(--text-primary); font-size: 16px; cursor: pointer; }
+  .car-btn:hover { border-color: var(--series-1); color: var(--series-1); }
+  .car-pos { text-align: center; } .car-title { font-weight: 700; font-size: 16px; }
+  .dots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .dots button { width: 10px; height: 10px; border-radius: 5px; border: 0; padding: 0; background: var(--line); cursor: pointer; }
+  .dots button.on { background: var(--series-1); width: 22px; }
+  .slide-info { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin: 8px 0 2px; }
+  .slide-info b { color: var(--text-primary); font-weight: 600; }
+  @media (max-width: 720px) {
+    .car .detail-grid { grid-template-columns: 1fr; }
+    .car .mock { display: none; } .car .mock.cur { display: block; }
+  }
   .pair input { font-size: 18px; letter-spacing: 4px; width: 9em; padding: 4px 8px; }
   .pair button, .btn { font-size: 13px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--series-1); background: var(--series-1); color: #fff; cursor: pointer; }
   .btn.ghost { background: transparent; color: var(--series-1); }
@@ -96,9 +111,20 @@
     <span class="muted" id="upd"></span>
     <a class="muted" href="./">← 대시보드</a>
   </header>
-  <p class="muted">짭비스가 보내는 모든 보고 종류와, 같은 보고가 텔레그램·웹 대시보드·짭비서 앱·폰 알림(FCM)에서 어떻게 보이는지. 표의 줄을 누르면 매체별 화면이 나옵니다.</p>
+  <p class="muted">짭비스가 보내는 모든 보고 종류와, 같은 보고가 텔레그램·웹 대시보드·짭비서 앱·폰 알림(FCM)에서 어떻게 보이는지. 아래 매체별 화면을 ◀ ▶(키보드 ←/→, 폰은 밀기)로 넘겨 보세요.</p>
 
   <div class="tiles" id="tiles"></div>
+
+  <h2>매체별 화면 — ◀ ▶ · 키보드 ←/→ · 폰은 좌우로 밀기</h2>
+  <div class="card car" id="car" tabindex="0" aria-roledescription="carousel" aria-label="보고 종류별 매체 화면">
+    <div class="car-nav">
+      <button class="car-btn" id="prev" aria-label="이전">◀</button>
+      <div class="car-pos"><div id="carTitle" class="car-title"></div><div id="carSub" class="muted"></div></div>
+      <button class="car-btn" id="next" aria-label="다음">▶</button>
+    </div>
+    <div class="dots" id="dots" role="tablist"></div>
+    <div id="detail"></div>
+  </div>
 
   <h2>흐름 — 한곳에 모아 매체마다 맞는 모양으로</h2>
   <div class="card flow" id="flow"></div>
@@ -112,8 +138,9 @@
     </table>
   </div>
 
-  <h2 id="dTitle">보고 한 종류 자세히</h2>
-  <div class="card" id="detail"><span class="muted">위 표에서 보고를 고르세요.</span></div>
+  <h2>기능 지도 — 카테고리 > 기능 · 크기 예산</h2>
+  <p class="muted">짭비스 기능을 카테고리별로 나눈 등록부(registry/modules.json). 막대 = 기능에서 가장 큰 스크립트 줄 수(예산 600줄 경고·900줄 막음), 토픽은 20KB 막음.</p>
+  <div class="card" id="mods"><span class="muted">불러오는 중…</span></div>
 
   <h2>최근 보고 (앱 피드)</h2>
   <div class="card" id="feedBox"></div>
@@ -170,7 +197,7 @@
       tr.appendChild(n);
       tr.appendChild(el("td", "muted", t.schedule || "-"));
       CH.forEach(function (c) { var td = el("td"); td.appendChild(chip((t[c[0]] || {}).status)); tr.appendChild(td); });
-      tr.onclick = function () { sel = t.id; matrix(); detail(); $("dTitle").scrollIntoView({ behavior: "smooth" }); };
+      tr.onclick = function () { go(reg.types.indexOf(t)); $("car").scrollIntoView({ behavior: "smooth" }); };
       tb.appendChild(tr);
     });
   }
@@ -183,14 +210,41 @@
       .catch(function () {});
   }
 
+  // 매체별 화면 넘기기: idx = 보고 종류, mi = 좁은 화면에서 보이는 매체(0 텔레그램 · 1 웹 · 2 앱 · 3 FCM)
+  var idx = 0, mi = 0, NARROW = window.matchMedia("(max-width: 720px)");
+  function go(i, m) {
+    var n = reg.types.length;
+    idx = (i + n) % n; mi = m == null ? 0 : m; sel = reg.types[idx].id;
+    detail(); matrix();
+  }
+  function step(d) {
+    if (NARROW.matches) {
+      var m = mi + d;
+      if (m > 3) return go(idx + 1, 0);
+      if (m < 0) return go(idx - 1, 3);
+      mi = m; return detail();
+    }
+    go(idx + d);
+  }
+  function dots() {
+    var box = $("dots"); box.textContent = "";
+    reg.types.forEach(function (t, i) {
+      var b = el("button", i === idx ? "on" : ""); b.title = t.icon + " " + t.name; b.setAttribute("aria-label", (i + 1) + ". " + t.name);
+      b.onclick = function () { go(i); }; box.appendChild(b);
+    });
+  }
+
   function detail() {
     var t = T(sel), d = $("detail"); d.textContent = "";
-    $("dTitle").textContent = t.icon + " " + t.name + " — 매체별 화면";
+    idx = Math.max(0, reg.types.indexOf(t));
+    var MED = ["텔레그램", "웹", "앱", "FCM 알림"];
+    $("carTitle").textContent = (idx + 1) + "/" + reg.types.length + " · " + t.icon + " " + t.name;
+    $("carSub").textContent = NARROW.matches ? MED[mi] + " (" + (mi + 1) + "/4) — ▶ 다음 매체" : (t.what || "");
+    dots();
     var last = (byType[t.id] || [])[0];
-    var info = el("dl", "kv");
-    [["무엇", t.what], ["수집원", (t.collect || []).join(" · ")], ["주기", t.schedule], ["만드는 스크립트", (t.producers || []).join(" · ") || "-"],
-     ["타이머", (t.timers || []).join(" · ") || "-"], ["정본 문서", t.topic || "-"], ["도메인(프로젝트)", t.domain || "-"]]
-      .forEach(function (a) { info.appendChild(el("dt", "", a[0])); info.appendChild(el("dd", "", a[1] || "-")); });
+    var info = el("div", "slide-info");
+    [["주기", t.schedule], ["수집", (t.collect || []).join(" · ")], ["스크립트", (t.producers || []).join(" · ") || "-"], ["문서", t.topic || "-"]]
+      .forEach(function (a) { var s = el("span"); s.appendChild(el("b", "", a[0] + " ")); s.appendChild(document.createTextNode(a[1] || "-")); info.appendChild(s); });
     d.appendChild(info);
     var g = el("div", "detail-grid");
 
@@ -223,7 +277,26 @@
     nt.appendChild(el("b", "", t.icon + " " + (last ? last.title : t.name)));
     nt.appendChild(el("div", "muted", "누르면 앱 보고 탭의 이 항목으로"));
     m4.appendChild(nt); g.appendChild(m4);
+    [m1, m2, m3, m4].forEach(function (m, k) { if (k === mi) m.classList.add("cur"); });
     d.appendChild(g);
+  }
+
+  function bindNav() {
+    $("prev").onclick = function () { step(-1); };
+    $("next").onclick = function () { step(1); };
+    document.addEventListener("keydown", function (e) {
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+      if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
+    });
+    var x0 = null, y0 = null, car = $("car");
+    car.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    car.addEventListener("touchend", function (e) {
+      if (x0 == null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    NARROW.addEventListener ? NARROW.addEventListener("change", function () { mi = 0; detail(); }) : null;
   }
 
   function pairBox(box, msg) {
@@ -295,11 +368,42 @@
       .catch(function () { render(); });
   }
 
+  function mods() {
+    fetch("modules.json?ts=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      var box = $("mods"); box.textContent = "";
+      if (!m) { box.appendChild(el("span", "muted", "modules.json 없음")); return; }
+      var warn = (m.budget || {}).script_warn_lines || 600, fail = (m.budget || {}).script_fail_lines || 900, tfail = (m.budget || {}).topic_fail_bytes || 20000;
+      var tbl = el("table"); var th = el("thead"); var hr = el("tr");
+      ["카테고리", "기능", "스크립트", "가장 큰 스크립트(줄)", "토픽", "보고"].forEach(function (h) { hr.appendChild(el("th", "", h)); });
+      th.appendChild(hr); tbl.appendChild(th); var tb = el("tbody");
+      (m.categories || []).forEach(function (c) {
+        (c.features || []).forEach(function (f, k) {
+          var tr = el("tr"); tr.style.cursor = "default";
+          tr.appendChild(el("td", "", k === 0 ? c.icon + " " + c.name : ""));
+          tr.appendChild(el("td", "", f.name));
+          var total = (f.scripts || []).reduce(function (a, s) { return a + s.lines; }, 0);
+          tr.appendChild(el("td", "muted", (f.scripts || []).length + "개 · " + total + "줄"));
+          var big = (f.scripts || []).reduce(function (a, s) { return s.lines > a.lines ? s : a; }, { name: "-", lines: 0 });
+          var cell = el("td"); var bar = el("div", "bars"); var row = el("div", "row"); row.style.gridTemplateColumns = "1fr";
+          var tr2 = el("div", "track"); var fl = el("div", "fill"); fl.style.width = Math.min(100, big.lines / fail * 100) + "%";
+          tr2.appendChild(fl); row.appendChild(tr2); bar.appendChild(row); cell.appendChild(bar);
+          cell.appendChild(el("div", "muted", big.lines ? big.name + " " + big.lines + "줄" + (big.lines > fail ? " ✗ 막음" : big.lines > warn ? " ⚠ 경고" : "") : "-"));
+          tr.appendChild(cell);
+          var tmax = (f.topics || []).reduce(function (a, t) { return t.bytes > a.bytes ? t : a; }, { name: "-", bytes: 0 });
+          tr.appendChild(el("td", "muted", tmax.bytes ? tmax.name + " " + (tmax.bytes / 1024).toFixed(1) + "KB" + (tmax.name !== "changelog.md" && tmax.bytes > tfail ? " ✗" : "") : "-"));
+          tr.appendChild(el("td", "muted", (f.reports || []).map(function (id) { return T(id).icon || id; }).join(" ") || "-"));
+          tb.appendChild(tr);
+        });
+      });
+      tbl.appendChild(tb); box.appendChild(tbl);
+    }).catch(function () {});
+  }
+
   function render() { tiles(); flow(); legend(); matrix(); if (sel) detail(); timeline(); }
 
   fetch("report_types.json?ts=" + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
     reg = j; $("upd").textContent = "등록부 " + (j.updated || "") + " · " + j.types.length + "종";
-    sel = j.types[0].id; loadFeed();
+    sel = j.types[0].id; bindNav(); loadFeed(); mods();
     setInterval(loadFeed, 60000);
   }).catch(function () { $("detail").textContent = "report_types.json을 못 읽었어요."; });
 })();
